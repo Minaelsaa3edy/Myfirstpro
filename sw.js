@@ -1,4 +1,4 @@
-/* Service worker of the accounts program (v9.07) — its ONLY job: when the phone's push service says "an alarm is due", wake up and show a notice.
+/* Service worker of the accounts program (v9.09) — its ONLY job: when the phone's push service says "an alarm is due", wake up and show a notice.
    Public file: it holds no key, no code and no data of the program. The names / times of the alarms are written by the page into this browser's own
    storage (IndexedDB "rm-push"); this file only reads them. Nothing here talks to any server. */
 'use strict';
@@ -25,8 +25,8 @@ async function onPush() {
   wins.forEach(w => { try { w.postMessage({ t: 'alarm' }); } catch (e) { /* page gone */ } }); /* an open page rings by itself and closes this notice */
   let title = en ? 'Alarm' : 'منبّه', body, tag = 'rm-alarm';
   if (due.length) { body = due.map(x => (x.h || '') + (x.t ? ' — ' + x.t : '')).join('\n') + '\n' + (en ? 'Open the program to dismiss or snooze' : 'افتح البرنامج للإلغاء أو التذكير'); tag = 'rm-alarm-' + due[0].m; }
-  else if (isTest) { title = en ? 'Alarm test' : 'تجربة المنبّه'; body = en ? 'Alarms will reach this device even when its screen is locked.' : 'تمام: المنبّهات هتوصل للجهاز ده حتى لو الشاشة مقفولة.'; tag = 'rm-test'; }
-  else body = en ? 'An alarm time has come. Open the program.' : 'جه ميعاد منبّه. افتح البرنامج.';
+  else if (isTest) { title = en ? 'Alarm test' : 'تجربة المنبّه'; body = en ? 'Alarms will reach this device even when its screen is locked.' : 'تمام: ستصل المنبّهات إلى هذا الجهاز حتى لو كانت الشاشة مغلقة.'; tag = 'rm-test'; }
+  else body = en ? 'An alarm time has come. Open the program.' : 'حان موعد المنبّه. افتح البرنامج.';
   /* how long pushes take to reach this phone: the page reads these two notes and asks the server to send earlier when they are long (src/39-push.js, pushCalib) */
   if (due.length) { try { await idbSet('lag', { s: Math.round((Date.now() - due[0].m * 60000) / 1000), at: Date.now() }); } catch (e) { /* ignore */ } } /* seconds after the alarm minute (negative = before it) */
   if (isTest) { try { await idbSet('tlag', { s: Math.max(0, Math.round((Date.now() - test) / 1000)), at: Date.now() }); await idbSet('test', 0); } catch (e) { /* ignore */ } } /* seconds from the «test» press to the notice */
